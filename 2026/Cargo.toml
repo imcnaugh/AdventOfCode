@@ -1,0 +1,6 @@
+[workspace]
+members = ["day_01"]
+resolver = "3"
+
+[workspace.dependencies]
+
