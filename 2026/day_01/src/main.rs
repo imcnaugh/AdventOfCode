@@ -1,6 +1,8 @@
 use std::collections::HashMap;
+use std::num::ParseIntError;
 
 fn main() {
+    println!("Day 1");
     let input = include_str!("../resource/input.txt");
     let result_part_1 = part_1(input);
     let result_part_2 = part_2(input);
@@ -9,35 +11,26 @@ fn main() {
 }
 
 fn part_1(input: &str) -> usize {
-    let mut map = HashMap::<usize, usize>::new();
-
-    input
-        .lines()
-        .map(|line| line.parse::<usize>().unwrap())
-        .for_each(|i| {
-            let cur = map.entry(i).or_insert(0);
-            *cur += 1;
-        });
-
-    let mut sorted = map.iter().collect::<Vec<(&usize, &usize)>>();
-    sorted.sort_by(|a, b| b.1.cmp(a.1));
-    sorted.iter().take(3).map(|x| x.0).product()
+    let sorted = parse_and_sort(input).unwrap();
+    sorted.iter().rev().take(3).product()
 }
 
 fn part_2(input: &str) -> usize {
-    let mut map = HashMap::<usize, usize>::new();
+    let sorted = parse_and_sort(input).unwrap();
+    sorted.iter().take(3).product()
+}
 
-    input
-        .lines()
-        .map(|line| line.parse::<usize>().unwrap())
-        .for_each(|i| {
-            let cur = map.entry(i).or_insert(0);
-            *cur += 1;
-        });
+fn parse_and_sort(input: &str) -> Result<Vec<usize>, ParseIntError> {
+    let mut id_counts = HashMap::<usize, usize>::new();
 
-    let mut sorted = map.iter().collect::<Vec<(&usize, &usize)>>();
-    sorted.sort_by(|a, b| a.1.cmp(b.1));
-    sorted.iter().take(3).map(|x| x.0).product()
+    for line in input.lines() {
+        *id_counts.entry(line.parse()?).or_default() += 1;
+    }
+
+    let mut sorted_ids: Vec<(usize, usize)> = id_counts.into_iter().collect();
+    sorted_ids.sort_unstable_by_key(|&(_, c)| c);
+    let sorted_ids = sorted_ids.into_iter().map(|(n, _)| n).collect();
+    Ok(sorted_ids)
 }
 
 #[cfg(test)]
