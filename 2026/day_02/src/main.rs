@@ -7,6 +7,9 @@ fn main() {
     let result = part_1(input);
 
     println!("Part 1: {}", result);
+
+    let result = part_2(input);
+    println!("Part 2: {}", result);
 }
 
 fn part_1(input: &str) -> usize {
@@ -39,6 +42,23 @@ fn part_1(input: &str) -> usize {
     total_distance
 }
 
+fn part_2(input: &str) -> usize {
+    let mut mapped_input: Vec<(usize, char)> = input.chars().map(|c| {
+        match c {
+            'r' => (0, 'r'),
+            'o' => (5, 'o'),
+            'y' => (4, 'y'),
+            'g' => (3, 'g'),
+            'b' => (2, 'b'),
+            'v' => (1, 'v'),
+            _ => panic!("unexpected input"),
+        }
+    }).collect();
+    mapped_input.sort_unstable_by_key(|&(c, _)| c);
+    let new_input: String = mapped_input.iter().map(|&(_, c)| c).collect();
+    part_1(&new_input)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -48,5 +68,12 @@ mod tests {
         let input = include_str!("../resource/test.txt");
         let result = part_1(input);
         assert_eq!(result, 11);
+    }
+    
+    #[test]
+    fn part_2_test() {
+        let input = String::from("roygbvroygbvroygbv");
+        let result = part_2(&input);
+        assert_eq!(result, 103);
     }
 }
