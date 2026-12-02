@@ -12,32 +12,32 @@ fn main() {
     println!("Part 2: {}", result);
 }
 
-fn part_1(input: &str) -> usize {
+fn generate_distance_map() -> HashMap<(char, char), usize> {
     let pattern = vec!['r', 'o', 'y', 'g', 'b', 'v'];
 
-    let mut dist = HashMap::<char, HashMap<char, usize>>::new();
+    let mut dist = HashMap::<(char, char), usize>::new();
 
     for (index, s) in pattern.iter().enumerate() {
-        let mut dist_map = HashMap::<char, usize>::new();
         for next in 1..=pattern.len() {
             let next_index = (index + next) % pattern.len();
-            dist_map.insert(pattern[next_index], next);
+            dist.insert((*s, pattern[next_index]), next);
         }
-
-        dist.insert(*s, dist_map);
     }
+    dist
+}
 
-    let mut total_distance = 0;
-    let mut current_space = 'r';
+fn part_1(input: &str) -> usize {
+    let dist = generate_distance_map();
+    let mut previous = 'r';
 
-    for n in input.chars() {
-        let s_map = dist.get(&current_space).unwrap();
-        let n_dist = s_map.get(&n).unwrap();
-        total_distance += n_dist;
-        current_space = n;
-    }
-
-    total_distance
+    input
+        .chars()
+        .map(|c| {
+            let t = dist.get(&(previous, c)).unwrap();
+            previous = c;
+            *t
+        })
+        .sum()
 }
 
 fn part_2(input: &str) -> usize {
