@@ -35,11 +35,10 @@ fn get_minimum_repeting_pattern(line: &str) -> usize {
                 let c = check[index];
 
                 match (p, c) {
-                    ('?', '?') => (),
+                    (_, '?') => (),
                     ('?', c) => {
                         pattern[index] = c;
                     }
-                    (_, '?') => (),
                     (p, c) => {
                         if p != c {
                             continue 'outer;
@@ -51,7 +50,7 @@ fn get_minimum_repeting_pattern(line: &str) -> usize {
 
         return pattern.len();
     }
-    0
+    panic!();
 }
 
 #[cfg(test)]
