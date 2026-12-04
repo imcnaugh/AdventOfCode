@@ -13,7 +13,8 @@ fn part_1(input: &str) -> usize {
 }
 
 fn part_2(input: &str) -> usize {
-    0
+    let input = input.lines().collect::<Vec<&str>>().join("");
+    part_1(&input)
 }
 
 fn get_minimum_repeting_pattern(line: &str) -> usize {
@@ -61,6 +62,13 @@ mod tests {
     fn test_part_1() {
         let input = include_str!("../resource/test.txt");
         let result = part_1(input);
+        assert_eq!(result, 16);
+    }
+
+    #[test]
+    fn test_part_2() {
+        let input = include_str!("../resource/test_2.txt");
+        let result = part_2(input);
         assert_eq!(result, 16);
     }
 }
