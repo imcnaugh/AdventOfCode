@@ -1,16 +1,14 @@
 use std::collections::HashSet;
 
 fn main() {
-    let input = include_str!("../resource/input.txt");
-
-    let result = part_1(input);
+    let result = part_1();
     println!("Part 1: {result}");
 
-    let result = part_2(input);
+    let result = part_2();
     println!("Part 2: {result}");
 }
 
-fn part_1(input: &str) -> usize {
+fn part_1() -> usize {
     let buttons = build_options();
     let mut values = HashSet::new();
     rec_push_buttons(0, 0, &buttons, &mut values);
@@ -35,8 +33,24 @@ fn rec_push_buttons<'a>(
     }
 }
 
-fn part_2(input: &str) -> usize {
-    0
+fn part_2() -> usize {
+    let buttons = build_options();
+    let mut values = HashSet::new();
+    part_2_rec(0, &buttons, &mut values);
+    values.iter().sum()
+}
+
+fn part_2_rec(current: usize, buttons: &Vec<fn(usize) -> usize>, values: &mut HashSet<usize>) {
+    for button in buttons {
+        let result = button(current);
+
+        if result >= 10000 || values.contains(&result) {
+            continue;
+        }
+
+        values.insert(result);
+        part_2_rec(result, buttons, values);
+    }
 }
 
 fn build_options() -> Vec<fn(usize) -> usize> {
@@ -108,7 +122,7 @@ fn replace(from: char, to: char, input: usize) -> usize {
 fn append(digit: char, input: usize) -> usize {
     match input {
         0 => digit.to_digit(10).unwrap().try_into().unwrap(),
-        x => format!("{input}{digit}").parse::<usize>().unwrap(),
+        _ => format!("{input}{digit}").parse::<usize>().unwrap(),
     }
 }
 
@@ -134,9 +148,18 @@ mod tests {
 
     #[test]
     fn part_2_test() {
-        let input = include_str!("../resource/test.txt");
-        let result = part_2(input);
-        assert_eq!(result, 0);
+        let buttons = vec![
+            times_9,
+            append_9,
+            replace_1_with_9,
+            divide_by_2,
+            to_oct,
+            bksp,
+        ];
+        let mut values = HashSet::<usize>::new();
+        part_2_rec(0, &buttons, &mut values);
+        let result = values.iter().sum::<usize>();
+        assert_eq!(result, 35332647);
     }
 
     #[test]
