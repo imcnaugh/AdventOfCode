@@ -41,6 +41,27 @@ fn part_1(input: &str) -> usize {
 }
 
 fn part_2(input: &str) -> usize {
+    let mut map: HashMap<usize, HashSet<usize>> = HashMap::new();
+    input.lines().for_each(|line| {
+        let (id, connections) = parse_line(line);
+
+        let entries = map.entry(id).or_insert(HashSet::new());
+        connections.iter().for_each(|c| {
+            entries.insert(*c);
+        });
+        for c in connections {
+            let reverse = map.entry(c).or_insert(HashSet::new());
+            reverse.insert(id);
+        }
+    });
+
+    let one = map.get(&1).unwrap();
+    let two = map.get(&2).unwrap();
+    let thr = map.get(&3).unwrap();
+
+    println!("one: {:?}", one);
+    println!("two: {:?}", two);
+    println!("thr: {:?}", thr);
     0
 }
 
@@ -62,12 +83,5 @@ mod tests {
         let input = include_str!("../resource/test.txt");
         let result = part_1(input);
         assert_eq!(result, 6);
-    }
-
-    #[test]
-    fn test_part_2() {
-        let input = include_str!("../resource/test.txt");
-        let result = part_2(input);
-        assert_eq!(result, 0);
     }
 }
